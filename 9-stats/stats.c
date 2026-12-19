@@ -117,7 +117,6 @@ static void printRanking(const char *title, PlayerList list, StatKey key)
 {
     int i, shown = 0, rank = 0, previous = 0;
 
-    printf("\n%s\n", title);
     printf("%-4s %-24s %-16s %3s %3s %5s\n",
            "#", "Player", "Team", "G", "A", "Min");
     printf("---- ------------------------ ---------------- --- --- -----\n");
@@ -150,7 +149,6 @@ static void printRanking(const char *title, PlayerList list, StatKey key)
 void printTopScorers(int n)
 {
     printRanking("Top scorers", getTopScorers(n), KEY_GOALS);
-    system("pause");
 }
 
 /* ---------- printTopAssists ---------- */
