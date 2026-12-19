@@ -149,6 +149,8 @@ void saveData(void)
 
     fclose(file);
     printf("Data saved to %s.\n", DATA_FILE);
+    system("pause");
+    system("cls");
 }
 
 /* ---------- loadData: reads the 3 lists back from DATA_FILE ---------- */
@@ -160,6 +162,8 @@ bool loadData(void)
     file = fopen(DATA_FILE, "r");
     if (file == NULL) {
         printf("No saved data in %s.\n", DATA_FILE);
+        system("pause");
+        system("cls");
         return false;
     }
 
@@ -240,5 +244,7 @@ bool loadData(void)
 
     fclose(file);
     printf("Data loaded from %s.\n", DATA_FILE);
+    system("pause");
+    system("cls");
     return true;
 }
