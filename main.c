@@ -402,34 +402,54 @@ static void matchesMenu(void)
 static void searchMenu(void)
 {
     char text[MAX_NAME];
-    Player **foundPlayers;
-    Team   **foundTeams;
+    Player** foundPlayers;
+    Team** foundTeams;
     int i;
-    int count;
-
-    readText("Search text: ", text, sizeof text);
-    foundTeams = searchTeamByName(text, &count);
-    printf("Teams found: %d\n", count);
-    for (i = 0; i < count; i++) {
-        printf("  [%d] %s (%s)\n", foundTeams[i]->id,
-               foundTeams[i]->name, foundTeams[i]->city);
+    int count, choice;
+    const char* options[] = { "Search Team","Search Player"};
+    int size = sizeof(options) / sizeof(options[0]);
+    while ((choice = selectMenu("Search Options", options, size))!= MENU_BACK)
+    {
+        system("cls");
+        switch (choice)
+        {
+        case 1:
+        {
+            readText("Team name: ", text, sizeof text);
+            foundTeams = searchTeamByName(text, &count);
+            printf("Teams found: %d\n\n", count);
+            printf("%-4s %-22s %-14s %-24s %s\n",
+                "ID", "Name", "City", "Stadium", "Players");
+            for (i = 0; i < count; i++) {
+                printf("%-4d %-22s %-14s %-24s %d\n", foundTeams[i]->id,
+                    foundTeams[i]->name, foundTeams[i]->city,
+                    foundTeams[i]->stadium,countTeamPlayers(foundTeams[i]->id));
+            }
+            free(foundTeams);
+        }
+        break;
+        case 2:
+        {
+            readText("Player name: ", text, sizeof text);
+            foundPlayers = searchPlayerByName(text, &count);
+            printf("Players found: %d\n", count);
+            for (i = 0; i < count; i++) {
+                printPlayerProfile(foundPlayers[i]->id);
+            }
+            free(foundPlayers);
+        }
+        break;
+        }
+        system("pause");
     }
-    foundPlayers = searchPlayerByName(text, &count);
-    printf("Players found: %d\n", count);
-    for (i = 0; i < count; i++) {
-        printf("  [%d] %s (#%d)\n", foundPlayers[i]->id,
-               foundPlayers[i]->name, foundPlayers[i]->number);
-    }
-    free(foundPlayers);
-    free(foundTeams);
-    system("pause");
 }
 
 /* ---------- main ---------- */
 int main(void)
 {
     int choice;
-
+    const char* options[] = { "Team Menu","Player Menu","Match Menu", "Get Top Scorers", "League Table Menu", "Search", "Show Home Page", "Run All Tests", "Exit"};
+    int count = sizeof(options) / sizeof(options[0]);
     /* Load saved data, or initialize the sample data on first run. */
     teams.count   = 0;
     players.count = 0;
@@ -439,9 +459,6 @@ int main(void)
     }
 
     do {
-        showMainMenu();
-        const char* options[] = { "Team Menu","Player Menu","Match Menu", "Get Top Scorers", "League Table Menu", "Search", "Show Home Page", "Run All Tests", "Exit"};
-        int count = sizeof(options) / sizeof(options[0]);
         choice = selectMenu("La Liga Manager", options, count);
         switch (choice) {
         case MENU_TEAMS:   teamsMenu();                  break;
