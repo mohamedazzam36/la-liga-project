@@ -21,32 +21,6 @@ bool isValidNumber(int value, int min, int max)
     return value >= min && value <= max;
 }
 
-/* ---------- showMainMenu ---------- */
-void showMainMenu(void)
-{
-    printf("\n============================================================\n");
-    printf("                        La Liga Manager\n");
-    printf("============================================================\n");
-}
-
-/* ---------- getLatestMatches: last n matches with a saved result, newest first ---------- */
-
-// MatchList getLatestMatches(int n)
-// {
-//     MatchList list;
-//     int i;
-//     list.count = 0;
-//     if (n <= 0) {
-//         return list;
-//     }
-//     for (i = matches.count - 1; i >= 0 && list.count < n; i--) {
-//         if (matches.items[i].played) {
-//             list.items[list.count] = matches.items[i];
-//             list.count++;
-//         }
-//     }
-//     return list;
-// }
 
 static int matchCompare(const void *a, const void *b){
     const Match *match1 = *(Match * const *)a;
