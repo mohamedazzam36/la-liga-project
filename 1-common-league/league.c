@@ -23,7 +23,9 @@ int selectMenu(const char* title, const char* options[], int count)
 
     for (;;) {
         system("cls");
-        printf("-- %s --\n\n", title);
+        printf("==============================\n");
+        printf("       %s \n", title);
+        printf("==============================\n\n");
 
         for (i = 0 ; i < count; i++) {
             if (i == current) {
@@ -55,7 +57,6 @@ int selectMenu(const char* title, const char* options[], int count)
         }
     }
 }
-
 
 /* ---------- an empty row for one team ---------- */
 static StandingRow emptyRow(int teamId)
