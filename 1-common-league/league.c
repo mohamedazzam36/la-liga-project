@@ -312,16 +312,15 @@ void printTeamStats(int teamId)
 }
 
 /* ---------- small input helper for the sub menu ---------- */
-static int readInt(const char *prompt)
-{
-    char line[64];
-
-    printf("%s", prompt);
-    if (fgets(line, sizeof line, stdin) == NULL) {
-        return -1;
-    }
-    return atoi(line);
-}
+// static int readInt(const char *prompt)
+// {
+//     char line[64];
+//     printf("%s", prompt);
+//     if (fgets(line, sizeof line, stdin) == NULL) {
+//         return -1;
+//     }
+//     return atoi(line);
+// }
 
 /* ---------- showLeagueTableMenu: table, team stats, team form ---------- */
 void showLeagueTableMenu(void)
@@ -348,6 +347,7 @@ void showLeagueTableMenu(void)
             if ((teamId = selectMenu("Teams", teamsname, teams.count)) == MENU_BACK)
                 break;
             printTeamStats(teamId);
+            system("pause");
         }
         break;
         case 3:
@@ -365,6 +365,7 @@ void showLeagueTableMenu(void)
                 printf("%c ", form.items[i]);
             }
             printf("\n");
+            system("pause");
         }
         break;
         }

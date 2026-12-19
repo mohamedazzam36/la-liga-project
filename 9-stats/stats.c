@@ -1,5 +1,6 @@
 /* stats.c - sorting and the top-n lists.  Owner: member 9 */
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "stats.h"
 #include "../3-teams/teams.h"
@@ -149,6 +150,7 @@ static void printRanking(const char *title, PlayerList list, StatKey key)
 void printTopScorers(int n)
 {
     printRanking("Top scorers", getTopScorers(n), KEY_GOALS);
+    system("pause");
 }
 
 /* ---------- printTopAssists ---------- */

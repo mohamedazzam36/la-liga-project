@@ -1,6 +1,4 @@
-
-#define _CRT_SECURE_NO_WARNINGS
-
+/* storage.c - sample data and file save/load.  Owner: member 2 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -122,7 +120,7 @@ void saveData(void)
     for (i = 0; i < teams.count; i++) {
         fprintf(file, "%d\n%s\n%s\n%s\n", teams.items[i].id,
                 teams.items[i].name, teams.items[i].city,
-                teams.items[i].stadium,teams);
+                teams.items[i].stadium);
     }
 
     fprintf(file, "%d\n", players.count);

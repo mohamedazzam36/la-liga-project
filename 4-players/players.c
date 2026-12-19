@@ -76,7 +76,8 @@ bool updatePlayer(int playerId, const char* name, int number,  Position position
 {
 
     Player *p = getPlayerById(playerId);//Elmeshad
-
+    if (p == NULL)
+        return false;
     if (!validInput(name, number, position, teamId))
         return false;
     int num = p->number;

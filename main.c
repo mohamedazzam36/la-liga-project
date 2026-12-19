@@ -62,6 +62,35 @@ static void readText(const char *prompt, char *out, int size)
     out[strcspn(out, "\n")] = '\0';
 }
 
+/* ----------  Date validation in format yyyy-mm-dd ----------*/
+static bool validDate(char *date){
+    if (strlen(date) != 10)
+        return false;
+    // 2313-31-13
+    // 0123456789
+    if (date[4] != '-' || date[7] != '-')
+        return false;
+    if (!(date[0] >= '1' && date[0] <= '2'))
+        return false;
+    if (!(date[1] >= '0' && date[1] <= '9'))
+        return false;
+    if (!(date[2] >= '0' && date[2] <= '9'))
+        return false;
+    if (!(date[3] >= '0' && date[3] <= '9'))
+        return false;
+    if (!(date[5] >= '0' && date[5] <= '1'))
+        return false;
+    if (!(date[6] >= '0' && date[6] <= '9'))
+        return false;
+    if (!(date[8] >= '0' && date[8] <= '3'))
+        return false;
+    if (!(date[9] >= '0' && date[9] <= '9'))
+        return false;
+    
+    return true;
+
+}
+
 /* ---------- sub menus ---------- */
 static void teamsMenu(void)
 {
@@ -93,6 +122,7 @@ static void teamsMenu(void)
                 printf("Team added.\n");
                 saveData();
             }
+            system("pause");
             break;
         }
 
@@ -112,12 +142,8 @@ static void teamsMenu(void)
         }
         default:
             break;
-
-
         }
-        
     }
-
 }
 
 static void playersMenu(void)
@@ -166,6 +192,7 @@ static void playersMenu(void)
             {
                 printf("Player added.\n");
                 saveData();
+                getPlayersNames(playersname);
                 system("pause");
             }
         }
@@ -230,6 +257,7 @@ static void playersMenu(void)
                 {
                     printf("Player deleted.\n");
                     saveData();
+                    getPlayersNames(playersname);
                     system("pause");
                 }
             }
@@ -290,12 +318,19 @@ static void matchesMenu(void)
             } while (homeId == awayId);
 
             readText("Date (YYYY-MM-DD): ", date, sizeof date);
+            while ( !validDate(date) ){
+                printf("Wrong Format...");
+                system("pause");
+                readText("Date (YYYY-MM-DD): ", date, sizeof date);
+            }
+        
             if (addMatch(homeId, awayId, date) == NULL) {
                 printf("Could not add match (teams must exist and differ).\n");
             }
             else {
                 printf("Match added.\n");
                 saveData();
+                getMatchs(matchNames);
             }
         }
         break;
@@ -367,23 +402,27 @@ static void matchesMenu(void)
 static void searchMenu(void)
 {
     char text[MAX_NAME];
-    PlayerList foundPlayers;
-    TeamList   foundTeams;
+    Player **foundPlayers;
+    Team   **foundTeams;
     int i;
+    int count;
 
     readText("Search text: ", text, sizeof text);
-    foundTeams = searchTeamByName(text);
-    printf("Teams found: %d\n", foundTeams.count);
-    for (i = 0; i < foundTeams.count; i++) {
-        printf("  [%d] %s (%s)\n", foundTeams.items[i].id,
-               foundTeams.items[i].name, foundTeams.items[i].city);
+    foundTeams = searchTeamByName(text, &count);
+    printf("Teams found: %d\n", count);
+    for (i = 0; i < count; i++) {
+        printf("  [%d] %s (%s)\n", foundTeams[i]->id,
+               foundTeams[i]->name, foundTeams[i]->city);
     }
-    foundPlayers = searchPlayerByName(text);
-    printf("Players found: %d\n", foundPlayers.count);
-    for (i = 0; i < foundPlayers.count; i++) {
-        printf("  [%d] %s (#%d)\n", foundPlayers.items[i].id,
-               foundPlayers.items[i].name, foundPlayers.items[i].number);
+    foundPlayers = searchPlayerByName(text, &count);
+    printf("Players found: %d\n", count);
+    for (i = 0; i < count; i++) {
+        printf("  [%d] %s (#%d)\n", foundPlayers[i]->id,
+               foundPlayers[i]->name, foundPlayers[i]->number);
     }
+    free(foundPlayers);
+    free(foundTeams);
+    system("pause");
 }
 
 /* ---------- main ---------- */
@@ -401,19 +440,19 @@ int main(void)
 
     do {
         showMainMenu();
-        choice = readInt("Choice: ");
-        if (!isValidNumber(choice, 0, 6)) {
-            printf("Please enter a number from 0 to 6.\n");
-            continue;
-        }
+        const char* options[] = { "Team Menu","Player Menu","Match Menu", "Get Top Scorers", "League Table Menu", "Search", "Show Home Page", "Run All Tests", "Exit"};
+        int count = sizeof(options) / sizeof(options[0]);
+        choice = selectMenu("La Liga Manager", options, count);
         switch (choice) {
-        case MENU_TEAMS:   teamsMenu();               break;
-        case MENU_PLAYERS: playersMenu();             break;
-        case MENU_MATCHES: matchesMenu();             break;
+        case MENU_TEAMS:   teamsMenu();                  break;
+        case MENU_PLAYERS: playersMenu();                break;
+        case MENU_MATCHES: matchesMenu();                break;
         case MENU_SCORERS: printTopScorers(TOP_DEFAULT); break;
-        case MENU_TABLE:   showLeagueTableMenu();     break;
-        case MENU_SEARCH:  searchMenu();              break;
-        case MENU_EXIT:    printf("Goodbye!\n");      break;
+        case MENU_TABLE:   showLeagueTableMenu();        break;
+        case MENU_SEARCH:  searchMenu();                 break;
+        case MENU_HOME:    showHomePage();               break;
+        case MENU_TEST:    runAllTests();                break;
+        case MENU_EXIT:    printf("Goodbye!\n");         break;
         }
     } while (choice != MENU_EXIT);
 

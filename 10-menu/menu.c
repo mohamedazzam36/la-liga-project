@@ -24,59 +24,112 @@ bool isValidNumber(int value, int min, int max)
 /* ---------- showMainMenu ---------- */
 void showMainMenu(void)
 {
-    printf("\n==============================\n");
-    printf("      La Liga Manager\n");
-    printf("==============================\n");
-    printf(" %d) Teams\n", MENU_TEAMS);
-    printf(" %d) Players\n", MENU_PLAYERS);
-    printf(" %d) Matches\n", MENU_MATCHES);
-    printf(" %d) Top Scorers\n", MENU_SCORERS);
-    printf(" %d) League Table\n", MENU_TABLE);
-    printf(" %d) Search\n", MENU_SEARCH);
-    printf(" %d) Exit\n", MENU_EXIT);
+    printf("\n============================================================\n");
+    printf("                        La Liga Manager\n");
+    printf("============================================================\n");
 }
 
 /* ---------- getLatestMatches: last n matches with a saved result, newest first ---------- */
-MatchList getLatestMatches(int n)
-{
-    MatchList list;
-    int i;
 
-    list.count = 0;
-    if (n <= 0) {
-        return list;
+// MatchList getLatestMatches(int n)
+// {
+//     MatchList list;
+//     int i;
+//     list.count = 0;
+//     if (n <= 0) {
+//         return list;
+//     }
+//     for (i = matches.count - 1; i >= 0 && list.count < n; i--) {
+//         if (matches.items[i].played) {
+//             list.items[list.count] = matches.items[i];
+//             list.count++;
+//         }
+//     }
+//     return list;
+// }
+
+static int matchCompare(const void *a, const void *b){
+    const Match *match1 = *(Match * const *)a;
+    const Match *match2 = *(Match * const *)b;
+    return strcmp(match2->date, match1->date);
+}
+
+Match **getLatestMatches(int n){
+
+    int playedCount = 0;
+    for (int i = 0; i < matches.count; i++)
+        if (matches.items[i].played)
+            playedCount++;
+    
+    if (playedCount < n || n <= 0)
+        return NULL;
+
+    Match **lastestMatches = malloc( n * sizeof(*lastestMatches));
+    if (lastestMatches == NULL){
+        printf("Malloc Failed at %s\n", __FILE__);
+        exit(1);
     }
-    for (i = matches.count - 1; i >= 0 && list.count < n; i--) {
-        if (matches.items[i].played) {
-            list.items[list.count] = matches.items[i];
-            list.count++;
+
+    int minDateMatchIndex = -1;
+    int count = 0, i = 0;
+    while(count != n){
+        if (matches.items[i].played == false){
+            i++;
+            continue;
+        }
+        lastestMatches[count] = &matches.items[i];
+        if (minDateMatchIndex == -1)
+            minDateMatchIndex = count;
+        else{
+            if (strcmp(matches.items[i].date, lastestMatches[minDateMatchIndex]->date) < 0)
+                minDateMatchIndex = count;
+        }
+        i++;
+        count++;
+    }
+    for (i = i; i < matches.count; i++){
+        if (matches.items[i].played == false)
+            continue;
+        
+        if (strcmp(matches.items[i].date, lastestMatches[minDateMatchIndex]->date) > 0){
+            lastestMatches[minDateMatchIndex] = &matches.items[i]; 
+            for (int j = 0; j < n; j++){
+                if (strcmp(lastestMatches[j]->date, lastestMatches[minDateMatchIndex]->date) < 0)
+                    minDateMatchIndex = j;
+            }
         }
     }
-    return list;
+    
+    qsort(lastestMatches, n, sizeof(lastestMatches[0]), matchCompare);
+
+    return lastestMatches;
 }
 
 /* ---------- showHomePage: last results and the quick links ---------- */
 void showHomePage(void)
 {
-    MatchList latest = getLatestMatches(3);
+    Match **latest = getLatestMatches(3);
+        
     int i;
 
     printf("\n-- Home --\n");
     printf("Last results:\n");
-    if (latest.count == 0) {
+    if (latest == NULL) {
         printf("  (no results yet)\n");
     }
-    for (i = 0; i < latest.count; i++) {
-        Team *home = getTeamById(latest.items[i].homeTeamId);
-        Team *away = getTeamById(latest.items[i].awayTeamId);
+    else {
+    for (i = 0; i < 3; i++) {
+        Team *home = getTeamById(latest[i]->homeTeamId);
+        Team *away = getTeamById(latest[i]->awayTeamId);
 
         printf("  %-18s %d-%d %-18s %s\n",
-               home != NULL ? home->name : "?", latest.items[i].homeScore,
-               latest.items[i].awayScore,
-               away != NULL ? away->name : "?", latest.items[i].date);
+               home != NULL ? home->name : "?", latest[i]->homeScore,
+               latest[i]->awayScore,
+               away != NULL ? away->name : "?", latest[i]->date);
     }
-    printf("Quick links: 1 Teams  2 Players  3 Matches  4 Top Scorers"
-           "  5 League Table  6 Search  0 Exit\n");
+    }
+    free(latest);
+    system("pause");
 }
 
 /* ---------- text search, ignoring upper/lower case ---------- */
@@ -92,7 +145,7 @@ static bool containsText(const char *text, const char *part)
     if (partLength > textLength) {
         return false;
     }
-    for (i = 0; i + partLength <= textLength; i++) {
+    for (i = 0; i  <= textLength - partLength; i++) {
         for (j = 0; j < partLength; j++) {
             if (tolower((unsigned char)text[i + j])
                 != tolower((unsigned char)part[j])) {
@@ -107,121 +160,175 @@ static bool containsText(const char *text, const char *part)
 }
 
 /* ---------- searchPlayerByName: players whose name contains the text ---------- */
-PlayerList searchPlayerByName(const char *name)
-{
-    PlayerList found;
-    int i;
+// PlayerList searchPlayerByName(const char *name)
+// {
+//     PlayerList found;
+//     int i;
+//     found.count = 0;
+//     if (name == NULL) {
+//         return found;
+//     }
+//     for (i = 0; i < players.count; i++) {
+//         if (containsText(players.items[i].name, name)
+//             && found.count < MAX_PLAYERS) {
+//             found.items[found.count] = players.items[i];
+//             found.count++;
+//         }
+//     }
+//     return found;
+// }
 
-    found.count = 0;
-    if (name == NULL) {
-        return found;
+Player **searchPlayerByName(const char *name, int *count){
+    *count = 0;
+    int maxSize = 1;
+    Player **playersFound = malloc( maxSize * sizeof(*playersFound));
+    if (playersFound == NULL){
+        printf("Malloc Failed at %s\n", __FILE__);
+        exit(1);
     }
-    for (i = 0; i < players.count; i++) {
-        if (containsText(players.items[i].name, name)
-            && found.count < MAX_PLAYERS) {
-            found.items[found.count] = players.items[i];
-            found.count++;
+
+    for (int i = 0; i < players.count; i++)
+        if (containsText(players.items[i].name, name) == true){
+            if (*count >= maxSize){
+                maxSize *= 2;
+                Player **temp = realloc(playersFound, maxSize * sizeof(*playersFound));
+                if (temp == NULL){
+                    printf("Malloc Failed at %s\n", __FILE__);
+                    free(playersFound);
+                    exit(1);
+                }
+                playersFound = temp;
+            }
+            playersFound[*count] = &players.items[i];
+            (*count)++;
         }
+    if (*count == 0){
+        free(playersFound);
+        return NULL;
     }
-    return found;
+    return playersFound;
 }
 
 /* ---------- searchTeamByName: teams whose name contains the text ---------- */
-TeamList searchTeamByName(const char *name)
-{
-    TeamList found;
-    int i;
+// TeamList searchTeamByName(const char *name)
+// {
+//     TeamList found;
+//     int i;
+//     found.count = 0;
+//     if (name == NULL) {
+//         return found;
+//     }
+//     for (i = 0; i < teams.count; i++) {
+//         if (containsText(teams.items[i].name, name)
+//             && found.count < MAX_TEAMS) {
+//             found.items[found.count] = teams.items[i];
+//             found.count++;
+//         }
+//     }
+//     return found;
+// }
 
-    found.count = 0;
-    if (name == NULL) {
-        return found;
+Team   **searchTeamByName(const char *name, int *count){
+    *count = 0;
+    int maxSize = 1;
+    Team **teamsFound = malloc( maxSize * sizeof(*teamsFound));
+    if (teamsFound == NULL){
+        printf("Malloc Failed at %s\n", __FILE__);
+        exit(1);
     }
-    for (i = 0; i < teams.count; i++) {
-        if (containsText(teams.items[i].name, name)
-            && found.count < MAX_TEAMS) {
-            found.items[found.count] = teams.items[i];
-            found.count++;
+
+    for (int i = 0; i < teams.count; i++)
+        if (containsText(teams.items[i].name, name) == true){
+            if (*count >= maxSize){
+                maxSize *= 2;
+                Team **temp = realloc(teamsFound, maxSize * sizeof(*teamsFound));
+                if (temp == NULL){
+                    printf("Malloc Failed at %s\n", __FILE__);
+                    free(teamsFound);
+                    exit(1);
+                }
+                teamsFound = temp;
+            }
+            teamsFound[*count] = &teams.items[i];
+            (*count)++;
         }
+    if (*count == 0){
+        free(teamsFound);
+        return NULL;
     }
-    return found;
+    return teamsFound;
 }
 
 /* ---------- input helper for the pages below ---------- */
-static int readInt(const char *prompt)
-{
-    char line[64];
-
-    printf("%s", prompt);
-    if (fgets(line, sizeof line, stdin) == NULL) {
-        return -1;
-    }
-    return atoi(line);
-}
+// static int readInt(const char *prompt)
+// {
+//     char line[64];
+//     printf("%s", prompt);
+//     if (fgets(line, sizeof line, stdin) == NULL) {
+//         return -1;
+//     }
+//     return atoi(line);
+// }
 
 /* ---------- the players page: one team, then a search ---------- */
-static void showPlayersPage(void)
-{
-    int teamId;
-
-    printTeams();
-    teamId = readInt("Team id (0 for all teams): ");
-    if (teamId == 0) {
-        int i;
-        for (i = 0; i < teams.count; i++) {
-            printTeamPlayers(teams.items[i].id);
-        }
-    } else {
-        printTeamPlayers(teamId);
-    }
-}
+// static void showPlayersPage(void)
+// {
+//     int teamId;
+//     printTeams();
+//     teamId = readInt("Team id (0 for all teams): ");
+//     if (teamId == 0) {
+//         int i;
+//         for (i = 0; i < teams.count; i++) {
+//             printTeamPlayers(teams.items[i].id);
+//         }
+//     } else {
+//         printTeamPlayers(teamId);
+//     }
+// }
 
 /* ---------- the search page ---------- */
-static void showSearchPage(void)
-{
-    char text[MAX_NAME];
-    PlayerList foundPlayers;
-    TeamList foundTeams;
-    int i;
-
-    printf("Search text: ");
-    if (fgets(text, sizeof text, stdin) == NULL) {
-        return;
-    }
-    text[strcspn(text, "\n")] = '\0';
-
-    foundTeams = searchTeamByName(text);
-    printf("Teams found: %d\n", foundTeams.count);
-    for (i = 0; i < foundTeams.count; i++) {
-        printf("  [%d] %s (%s)\n", foundTeams.items[i].id,
-               foundTeams.items[i].name, foundTeams.items[i].city);
-    }
-
-    foundPlayers = searchPlayerByName(text);
-    printf("Players found: %d\n", foundPlayers.count);
-    for (i = 0; i < foundPlayers.count; i++) {
-        printf("  [%d] %s (#%d)\n", foundPlayers.items[i].id,
-               foundPlayers.items[i].name, foundPlayers.items[i].number);
-    }
-}
+// static void showSearchPage(void)
+// {
+//     char text[MAX_NAME];
+//     PlayerList foundPlayers;
+//     TeamList foundTeams;
+//     int i;
+//     printf("Search text: ");
+//     if (fgets(text, sizeof text, stdin) == NULL) {
+//         return;
+//     }
+//     text[strcspn(text, "\n")] = '\0';
+//     foundTeams = searchTeamByName(text);
+//     printf("Teams found: %d\n", foundTeams.count);
+//     for (i = 0; i < foundTeams.count; i++) {
+//         printf("  [%d] %s (%s)\n", foundTeams.items[i].id,
+//                foundTeams.items[i].name, foundTeams.items[i].city);
+//     }
+//     foundPlayers = searchPlayerByName(text);
+//     printf("Players found: %d\n", foundPlayers.count);
+//     for (i = 0; i < foundPlayers.count; i++) {
+//         printf("  [%d] %s (#%d)\n", foundPlayers.items[i].id,
+//                foundPlayers.items[i].name, foundPlayers.items[i].number);
+//     }
+// }
 
 /* ---------- handleMenuChoice: run the page for the choice ---------- */
-void handleMenuChoice(int choice)
-{
-    if (!isValidNumber(choice, 0, 6)) {
-        printf("Please enter a number from 0 to 6.\n");
-        return;
-    }
-
-    switch (choice) {
-    case MENU_TEAMS:   printTeams();                break;
-    case MENU_PLAYERS: showPlayersPage();           break;
-    case MENU_MATCHES: printMatches();              break;
-    case MENU_SCORERS: printTopScorers(TOP_DEFAULT); break;
-    case MENU_TABLE:   showLeagueTableMenu();       break;
-    case MENU_SEARCH:  showSearchPage();            break;
-    case MENU_EXIT:    printf("Goodbye!\n");        break;
-    }
-}
+// void handleMenuChoice(int choice)
+// {
+//     if (!isValidNumber(choice, 0, 6)) {
+//         printf("Please enter a number from 0 to 6.\n");
+//         return;
+//     }
+//     switch (choice) {
+//     case MENU_TEAMS:   printTeams();                break;
+//     case MENU_PLAYERS: showPlayersPage();           break;
+//     case MENU_MATCHES: printMatches();              break;
+//     case MENU_SCORERS: printTopScorers(TOP_DEFAULT); break;
+//     case MENU_TABLE:   showLeagueTableMenu();       break;
+//     case MENU_SEARCH:  showSearchPage();            break;
+//     case MENU_EXIT:    printf("Goodbye!\n");        break;
+//     }
+// }
 
 /* ---------- runAllTests ---------- */
 static void check(bool ok, const char *what, int *passed, int *failed)
@@ -327,10 +434,13 @@ void runAllTests(void)
     check(getTeamForm(1, 5).count == 1 && getTeamForm(1, 5).items[0] == 'W',
           "getTeamForm(1,5) is W", &passed, &failed);
 
+    int count;
     printf(" search\n");
-    check(searchPlayerByName("test one").count == 1,
+    searchPlayerByName("test one", &count);
+    check(count == 1,
           "searchPlayerByName is case insensitive", &passed, &failed);
-    check(searchTeamByName("zzz").count == 0,
+    searchTeamByName("zzz", &count);
+    check(count == 0,
           "searchTeamByName finds nothing for zzz", &passed, &failed);
 
     printf(" delete cascades\n");
@@ -344,4 +454,5 @@ void runAllTests(void)
     matches = savedMatches;
 
     printf("\nTests: %d passed, %d failed.\n", passed, failed);
+    system("pause");
 }
