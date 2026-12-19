@@ -62,35 +62,6 @@ static void readText(const char *prompt, char *out, int size)
     out[strcspn(out, "\n")] = '\0';
 }
 
-/* ----------  Date validation in format yyyy-mm-dd ----------*/
-static bool validDate(char *date){
-    if (strlen(date) != 10)
-        return false;
-    // 2313-31-13
-    // 0123456789
-    if (date[4] != '-' || date[7] != '-')
-        return false;
-    if (!(date[0] >= '1' && date[0] <= '2'))
-        return false;
-    if (!(date[1] >= '0' && date[1] <= '9'))
-        return false;
-    if (!(date[2] >= '0' && date[2] <= '9'))
-        return false;
-    if (!(date[3] >= '0' && date[3] <= '9'))
-        return false;
-    if (!(date[5] >= '0' && date[5] <= '1'))
-        return false;
-    if (!(date[6] >= '0' && date[6] <= '9'))
-        return false;
-    if (!(date[8] >= '0' && date[8] <= '3'))
-        return false;
-    if (!(date[9] >= '0' && date[9] <= '9'))
-        return false;
-    
-    return true;
-
-}
-
 /* ---------- sub menus ---------- */
 static void teamsMenu(void)
 {
@@ -318,11 +289,6 @@ static void matchesMenu(void)
             } while (homeId == awayId);
 
             readText("Date (YYYY-MM-DD): ", date, sizeof date);
-            while ( !validDate(date) ){
-                printf("Wrong Format...");
-                system("pause");
-                readText("Date (YYYY-MM-DD): ", date, sizeof date);
-            }
         
             if (addMatch(homeId, awayId, date) == NULL) {
                 printf("Could not add match (teams must exist and differ).\n");
@@ -444,12 +410,48 @@ static void searchMenu(void)
     }
 }
 
+
+static void playerRankingsMenu(void)
+{
+    
+    int choice;
+    const char* options[] = { "Top Scorers","Top Assists","Most Minutes" };
+    int size = sizeof(options) / sizeof(options[0]);
+    while ((choice = selectMenu("Player Rankings", options, size)) != MENU_BACK)
+    {
+        system("cls");
+        printf("==============================\n");
+        printf("       %s \n", options[choice-1]);
+        printf("==============================\n\n");
+        switch (choice)
+        {
+        case 1:
+        {
+            printTopScorers(TOP_DEFAULT);
+        }
+        break;
+        case 2:
+        {
+            printTopAssists(TOP_DEFAULT);
+        }
+        break;
+        case 3:
+        {
+            printTopMinutes(TOP_DEFAULT);
+        }
+        }
+        system("pause");
+    }
+
+}
+
 /* ---------- main ---------- */
 int main(void)
 {
     int choice;
-    const char* options[] = { "Team Menu","Player Menu","Match Menu", "Get Top Scorers", "League Table Menu", "Search", "Show Home Page", "Run All Tests", "Exit"};
+    const char* options[] = { "Team Menu","Player Menu","Match Menu", "Player Rankings", "League Table Menu", "Search", "Show Home Page", "Run All Tests", "Exit" };
     int count = sizeof(options) / sizeof(options[0]);
+
     /* Load saved data, or initialize the sample data on first run. */
     teams.count   = 0;
     players.count = 0;
@@ -464,15 +466,16 @@ int main(void)
         case MENU_TEAMS:   teamsMenu();                  break;
         case MENU_PLAYERS: playersMenu();                break;
         case MENU_MATCHES: matchesMenu();                break;
-        case MENU_SCORERS: printTopScorers(TOP_DEFAULT); break;
+        case MENU_SCORERS: playerRankingsMenu();         break;
         case MENU_TABLE:   showLeagueTableMenu();        break;
         case MENU_SEARCH:  searchMenu();                 break;
         case MENU_HOME:    showHomePage();               break;
         case MENU_TEST:    runAllTests();                break;
-        case MENU_EXIT:    printf("Goodbye!\n");         break;
+        case MENU_EXIT:    printf("Hasta luego!\n");     break;
         }
     } while (choice != MENU_EXIT);
 
     return 0;
 }
+
 
