@@ -15,7 +15,6 @@
 #define MENU_TEST    8
 #define MENU_EXIT    9
 
-void       showMainMenu(void);
 void       handleMenuChoice(int choice);   /* isValidNumber(choice, 0, 6) */
 void       showHomePage(void);             /* last results + quick links */
 Match  **getLatestMatches(int n);
